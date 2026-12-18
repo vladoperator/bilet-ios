@@ -39,10 +39,7 @@
       { from: 'them', ts: at(12, '15:41'), text: 'Da, ajung repede acasă' } ] },
     { id: 10, name: 'Ioana Popescu', initials: 'IP', kind: 'imsg', messages: [
       { from: 'them', ts: at(14, '20:10'), text: 'Mulțumesc pentru ajutor!' } ] },
-    { id: 11, name: '4000', badge: 'P', kind: 'sms', messages: [
-      { from: 'them', ts: at(1, '14:20'), text: 'Cererea ta a fost primită. Vei primi un răspuns în cel mai scurt timp.' },
-      { from: 'me', ts: at(1, '14:23'), text: 'Mulțumesc' },
-      { from: 'them', ts: at(1, '14:24'), text: 'Mesajul tău a fost înregistrat. Pentru informații suplimentare, contactează-ne.' } ] },
+    { id: 11, name: '4000', badge: 'P', kind: 'sms', pinned: true, messages: [] },
   ];
   let nextId = 100, activeId = null, editing = false, query = '';
 
@@ -74,7 +71,7 @@
     const q = query.trim().toLowerCase();
     const rows = convos
       .filter((c) => !q || c.name.toLowerCase().includes(q) || c.messages.some((m) => m.text.toLowerCase().includes(q)))
-      .sort((a, b) => (last(b) ? last(b).ts : 0) - (last(a) ? last(a).ts : 0));
+      .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (last(b) ? last(b).ts : 0) - (last(a) ? last(a).ts : 0));
     el.list.innerHTML = rows.map((c) => {
       const m = last(c);
       const preview = m ? m.text.replace(/\n+/g, ' ') : '';

@@ -39,6 +39,10 @@
       { from: 'them', ts: at(12, '15:41'), text: 'Da, ajung repede acasă' } ] },
     { id: 10, name: 'Ioana Popescu', initials: 'IP', kind: 'imsg', messages: [
       { from: 'them', ts: at(14, '20:10'), text: 'Mulțumesc pentru ajutor!' } ] },
+    { id: 11, name: '4000', badge: 'P', kind: 'sms', messages: [
+      { from: 'them', ts: at(1, '14:20'), text: 'Cererea ta a fost primită. Vei primi un răspuns în cel mai scurt timp.' },
+      { from: 'me', ts: at(1, '14:23'), text: 'Mulțumesc' },
+      { from: 'them', ts: at(1, '14:24'), text: 'Mesajul tău a fost înregistrat. Pentru informații suplimentare, contactează-ne.' } ] },
   ];
   let nextId = 100, activeId = null, editing = false, query = '';
 

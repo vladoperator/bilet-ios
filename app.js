@@ -1160,12 +1160,20 @@ class AppleMessagesApp {
       .replace(/'/g, '&#039;');
   }
 
+  // iOS 18 style thread timestamp: "Today 21:25", "Yesterday 21:25", "Friday 21:25", "Dec 18, 2025 at 21:25"
   formatHeaderDate(timestamp) {
     const d = new Date(timestamp || Date.now());
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const pad = (n) => String(n).padStart(2, '0');
-    return `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()} at ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const startOfDay = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diffDays = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000);
+    if (diffDays === 0) return `<b>Today</b> ${time}`;
+    if (diffDays === 1) return `<b>Yesterday</b> ${time}`;
+    if (diffDays > 1 && diffDays < 7) return `<b>${days[d.getDay()]}</b> ${time}`;
+    const sameYear = d.getFullYear() === new Date().getFullYear();
+    return `<b>${months[d.getMonth()]} ${d.getDate()}${sameYear ? '' : ', ' + d.getFullYear()}</b> ${time}`;
   }
 
   // --------------------------------------------------------------------------
@@ -1303,6 +1311,9 @@ class AppleMessagesApp {
 
     // Details sidebar toggle
     this.elements.btnToggleDetails.addEventListener('click', () => this.toggleDetailsPanel());
+    // iOS: tapping the avatar/name in the conversation header opens the details sheet
+    const headerInfo = document.getElementById('contactHeaderInfo');
+    if (headerInfo) headerInfo.addEventListener('click', () => this.toggleDetailsPanel(true));
     this.elements.btnDetailsDone.addEventListener('click', () => this.toggleDetailsPanel(false));
 
     // Clear Conversation button
@@ -1639,7 +1650,8 @@ class AppleMessagesApp {
         if (index === 0 || msgTime - lastHeaderTime > 15 * 60 * 1000) {
           const dateDiv = document.createElement('div');
           dateDiv.className = 'date-separator';
-          dateDiv.textContent = this.formatHeaderDate(msgTime);
+          const serviceLine = index === 0 ? (convo.isSMS ? 'Text Message \u2022 SMS' : 'iMessage') : '';
+          dateDiv.innerHTML = (serviceLine ? `<div class="date-service">${serviceLine}</div>` : '') + `<div>${this.formatHeaderDate(msgTime)}</div>`;
           this.elements.messageStream.appendChild(dateDiv);
           lastHeaderTime = msgTime;
         }
@@ -1761,7 +1773,7 @@ class AppleMessagesApp {
     row.appendChild(rowInner);
 
     // Delivered / Read status beneath last sent message ONLY if it is the very last message in the thread
-    if (isSent && isVeryLastInConvo && msg.status) {
+    if (isSent && isVeryLastInConvo && msg.status && !convo.isSMS) {
       const statusDiv = document.createElement('div');
       statusDiv.className = 'message-status';
       statusDiv.textContent = msg.status;
